@@ -1,0 +1,3 @@
+[workspace]
+resolver = "3"
+members = [ "src/shell", "src/terminal", "src/init", "src/stdlib" ]
