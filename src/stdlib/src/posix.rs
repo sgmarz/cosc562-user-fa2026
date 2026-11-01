@@ -568,3 +568,29 @@ pub fn pipe() -> Result<(isize, isize), Error> {
 pub fn poll(fd: isize) -> Result<usize, Error> {
     make_syscall!(SyscallNumbers::Poll, fd).map(|x| x as usize)
 }
+
+pub enum Filesystem {
+    Minix3,
+    Fat16
+}
+
+/// # Mount a drive to a given path with the given options.
+pub fn mount(dev: &str, path: &str, fstype: Filesystem, read_only: bool) -> Result<(), Error> {
+    let dev_str = CString::new(dev).expect("unable to read device string");
+    let path_str = CString::new(path).expect("unable to read path string");
+    let dev_ptr = dev_str.as_ptr() as isize;
+    let path_ptr = path_str.as_ptr() as isize;
+    let fs_bits = match fstype {
+        Filesystem::Minix3 => 0b010_isize,
+        Filesystem::Fat16 => 0b110_isize,
+    };
+    let flags = fs_bits | if read_only { 0b001 } else { 0 };
+    make_syscall!(SyscallNumbers::Mount, dev_ptr, path_ptr, flags).map(|_| ())
+}
+
+/// # Unmount the file system at the given path
+pub fn umount(path: &str) -> Result<(), Error> {
+    let path_str = CString::new(path).expect("unable to read path string");
+    let path_ptr = path_str.as_ptr() as isize;
+    make_syscall!(SyscallNumbers::UnMount, path_ptr).map(|_| ())
+}
