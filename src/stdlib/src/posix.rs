@@ -147,7 +147,7 @@ pub fn usleep(millisecs: u64) -> Result<isize, Error> {
 /// Since we don't have a nanosleep system call, this derives it
 /// by using the tick frequency and nanoseconds being `10^-6` seconds.
 pub fn nanosleep(nsecs: u64) -> Result<isize, Error> {
-    let freq = getticks()?;
+    let freq = getfreq()?;
     let amount = freq * nsecs / 1_000_000;
     make_syscall!(SyscallNumbers::TickSleep, amount as isize)
 }
@@ -254,9 +254,9 @@ pub fn run_elf(
 ///
 /// * `pid` the process ID of the receiver
 /// * `sig` the signal to send to the receiver
-pub fn kill(pid: Pid, sig: crate::signal::Signal) -> Result<(), Error> {
+pub fn kill(pid: Pid, sig: crate::signal::Signal) -> Result<bool, Error> {
     let signum = isize::from(sig);
-    make_syscall!(SyscallNumbers::Kill, pid as isize, signum).map(|_| ())
+    make_syscall!(SyscallNumbers::Kill, pid as isize, signum).map(|x| x != 0)
 }
 
 /// # Yield until a signal
@@ -280,6 +280,11 @@ pub fn sched_yield() -> Result<(), Error> {
 /// # Get tick timer
 pub fn getticks() -> Result<u64, Error> {
     make_syscall!(SyscallNumbers::GetTicks).map(|x| x as u64)
+}
+
+/// # Get the frequency of the tick timer
+pub fn getfreq() -> Result<u64, Error> {
+    make_syscall!(SyscallNumbers::GetFreq).map(|x| x as u64)
 }
 
 /// # Set the umask
@@ -521,6 +526,19 @@ pub fn sigaction(signal: Signal, action: Action) -> Result<(), Error> {
 /// # Return from a signal within a signal handler
 pub fn sigreturn() -> Result<(), Error> {
     make_syscall!(SyscallNumbers::SigReturn).map(|_| ())
+}
+
+/// # Fetch or change signal mask
+/// ## Arguments
+/// * `how` - how to set the proc mask (block, unblock, or replace)
+/// * `set_mask` - a bitset of signal values
+/// ## Returns
+/// * Old set mask or error
+pub fn sigprocmask(how: crate::signal::SigProcMaskHow, set_mask: isize) -> Result<isize, Error> {
+    let mut old_set_mask = 0_isize;
+    let old_set_mask_ptr = &raw mut old_set_mask as isize;
+    let how = isize::from(how);
+    make_syscall!(SyscallNumbers::SigProcMask, how, set_mask, old_set_mask_ptr).map(|_| old_set_mask)
 }
 
 /// # Set the priority of a given process ID.
