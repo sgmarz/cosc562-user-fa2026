@@ -93,8 +93,9 @@ pub mod prelude {
     };
     pub use crate::fs::{FileDescriptor, Flush, OpenFlags, Poll, Read, Seek, SeekFrom, Write};
     pub use crate::posix::{
-        ForkResult, execve, exit, fork, getcwd, getticks, gettime, nanosleep, poweroff, sleep,
-        usleep, wait, waitpid,
+        Filesystem, ForkResult, chdir, chmod, execve, exit, fork, getcwd, getticks, gettime, link,
+        mkdir, mount, nanosleep, poweroff, readlink, rmdir, sleep, symlink, umount, unlink, usleep,
+        wait, waitpid,
     };
     pub use crate::process::{Duplex, Pid, spawn};
     pub use crate::stat::Stat;
