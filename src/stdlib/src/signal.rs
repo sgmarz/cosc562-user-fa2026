@@ -59,3 +59,15 @@ impl From<isize> for Signal {
 }
 
 pub type Action = fn(signum: u32);
+
+#[repr(isize)]
+pub enum SigProcMaskHow {
+    Block = 0,
+    Unblock = 1,
+    Replace = 2,
+}
+impl From<SigProcMaskHow> for isize {
+    fn from(value: SigProcMaskHow) -> Self {
+        value as isize
+    }
+}
