@@ -589,12 +589,14 @@ pub fn poll(fd: isize) -> Result<usize, Error> {
 }
 
 pub enum Filesystem {
+    AutoDetect,
     Minix3,
     Fat16,
 }
 impl From<Filesystem> for isize {
     fn from(value: Filesystem) -> Self {
         match value {
+            Filesystem::AutoDetect => 0b000,
             Filesystem::Minix3 => 0b010,
             Filesystem::Fat16 => 0b110,
         }
