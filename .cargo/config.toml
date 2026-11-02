@@ -1,0 +1,8 @@
+[build]
+target = "riscv64gc-unknown-none-elf"
+rustflags = ["-C", "link-arg=-Tvirt.lds"]
+
+[term]
+quiet = false
+verbose = true
+color = 'auto'
