@@ -7,7 +7,10 @@
 #![no_main]
 
 use core::ptr::null;
-use stdlib::{posix::wait, prelude::*};
+use stdlib::prelude::*;
+
+const FAT16_MOUNT_DIR: &str = "/fat16";
+const FAT16_DEVICE_FILE: &str = "/dev/vdb";
 
 /// Entry point for `init` after stdlib's initialization routines
 ///
@@ -15,6 +18,23 @@ use stdlib::{posix::wait, prelude::*};
 /// us to use `no_mangle` to specify main.
 #[unsafe(no_mangle)]
 fn main() -> ! {
+    // Mount FAT16 to /fat16. Ignore return from mkdir. If it already exists
+    // who cares?
+    print!("Making mount point '{}'...", FAT16_MOUNT_DIR);
+    match mkdir(FAT16_MOUNT_DIR) {
+        Ok(_) => println!("success."),
+        Err(Error::FileExists) => println!("already exists."),
+        Err(e) => println!("FAILED: {:?}.", e),
+    }
+    // Mount the FAT16 file system to the created (or already existing) directory.
+    print!(
+        "Mounting FAT16 file system on '{}' to '{}'...",
+        FAT16_DEVICE_FILE, FAT16_MOUNT_DIR
+    );
+    match mount(FAT16_DEVICE_FILE, FAT16_MOUNT_DIR, Filesystem::Fat16, false) {
+        Ok(_) => println!("success."),
+        Err(e) => println!("FAILED: {:?}.", e),
+    }
     loop {
         match fork() {
             ForkResult::Error(e) => fork_error(e),

@@ -538,7 +538,8 @@ pub fn sigprocmask(how: crate::signal::SigProcMaskHow, set_mask: isize) -> Resul
     let mut old_set_mask = 0_isize;
     let old_set_mask_ptr = &raw mut old_set_mask as isize;
     let how = isize::from(how);
-    make_syscall!(SyscallNumbers::SigProcMask, how, set_mask, old_set_mask_ptr).map(|_| old_set_mask)
+    make_syscall!(SyscallNumbers::SigProcMask, how, set_mask, old_set_mask_ptr)
+        .map(|_| old_set_mask)
 }
 
 /// # Set the priority of a given process ID.
@@ -589,7 +590,7 @@ pub fn poll(fd: isize) -> Result<usize, Error> {
 
 pub enum Filesystem {
     Minix3,
-    Fat16
+    Fat16,
 }
 impl From<Filesystem> for isize {
     fn from(value: Filesystem) -> Self {
