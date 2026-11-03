@@ -588,9 +588,13 @@ pub fn poll(fd: isize) -> Result<usize, Error> {
     make_syscall!(SyscallNumbers::Poll, fd).map(|x| x as usize)
 }
 
+/// # The file system option to the mount system call
 pub enum Filesystem {
+    /// Automatically detect (by header magic) the file system
     AutoDetect,
+    /// Force the Minix 3 file system driver
     Minix3,
+    /// Force the FAT 16 file system driver
     Fat16,
 }
 impl From<Filesystem> for isize {
@@ -604,6 +608,14 @@ impl From<Filesystem> for isize {
 }
 
 /// # Mount a drive to a given path with the given options.
+/// ## Arguments
+/// * `dev` - the device to mount
+/// * `path` - the path in the VFS hierarchy to mount into
+/// * `fs_type` - the [`Filesystem`] or auto detection
+/// * `read_only` - `true` mounts read-only, `false` mounts read-write
+/// ## Returns
+/// * [`Ok`] - unit type on success
+/// * [`Err`] - an [`Error`] if mounting fails
 pub fn mount(dev: &str, path: &str, fs_type: Filesystem, read_only: bool) -> Result<(), Error> {
     let dev_str = CString::new(dev).expect("unable to read device string");
     let path_str = CString::new(path).expect("unable to read path string");
@@ -614,6 +626,11 @@ pub fn mount(dev: &str, path: &str, fs_type: Filesystem, read_only: bool) -> Res
 }
 
 /// # Unmount the file system at the given path
+/// ## Arguments
+/// * `path` - the device path or mount point to unmount
+/// ## Returns
+/// * [`Ok`] - unit type on success
+/// * [`Err`] - an [`Error`] if unmounting fails
 pub fn umount(path: &str) -> Result<(), Error> {
     let path_str = CString::new(path).expect("unable to read path string");
     let path_ptr = path_str.as_ptr() as isize;
