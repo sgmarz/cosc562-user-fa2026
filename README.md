@@ -279,6 +279,56 @@ for the review to finish.
 
 ---
 
+## Documentation
+
+The source code is heavily commented so that `cargo doc` can produce the required documentation. 
+If you need to view it using an http server, you may use mine.
+
+### Local HTTP Server
+
+```
+~> cargo install --git https://github.com/sgmarz/rust-http-server.git --tag v1.1.15
+~> http-server --help
+A simple static HTTP/HTTPS file server
+
+Usage: http-server [OPTIONS] <ROOT>
+
+Arguments:
+  <ROOT>  Root directory to serve files from
+
+Options:
+  -b, --background         Send the server to the background
+  -p, --port <PORT>        Port to listen on [default: 8080]
+  -a, --address <ADDRESS>  Address to bind to [default: localhost]
+  -d, --no-dir-listing     Disable directory listing when no index.html is found
+  -i, --no-index           Always produce a dir listing even if index.html is found
+  -c, --cache <CACHE>      Cache-Control max-age in seconds (0 disables caching) [default: 0]
+  -s, --silent             Silences per-request log lines
+  -q, --quiet              Silences all non-error output
+  -t, --tls                Enable TLS. If true, you must specify the key and cert files
+  -k, --key <KEY>          Key PEM file for TLS
+  -e, --cert <CERT>        Cert PEM file for TLS
+  -r, --https              Redirect HTTP to HTTPS when using TLS
+  -m, --md                 Convert Markdown and Asciidoctor into HTML on the fly. Only applies to .md and .adoc files
+      --adoc <ADOC>        Asciidoctor generator path [default: asciidoctor]
+  -h, --help               Print help
+  -V, --version            Print version
+~> cargo doc
+~> http-server -s -q target/riscv64gc-unknown-none-elf/doc/
+```
+
+### Forwarding Server Using SSH
+
+By default, this binds to `localhost:8080`. If you are remotely attaching to your computer, you can use `ssh` to forward the ports:
+
+```
+windows C:> ssh -L8080:localhost:8080 my_server
+```
+
+As long as you keep the `ssh` session open, when you attach to the local computer's port 8080, it will forward it to `my_server`.
+
+---
+
 ## Contributing
 
 **Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening your first pull request.** It is not
