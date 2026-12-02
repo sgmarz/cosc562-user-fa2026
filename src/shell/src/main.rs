@@ -60,7 +60,7 @@ fn main() -> isize {
                 }
                 input[i] = c;
                 i += 1;
-                print!("{}", c);
+                print!("{}", c as char);
             } else {
                 let _ = usleep(50);
             }
