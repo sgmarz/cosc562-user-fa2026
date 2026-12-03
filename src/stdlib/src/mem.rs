@@ -244,10 +244,7 @@ impl<const N: usize> ChunkAllocator<N> {
         }
         let end_addr = self.pool_addr() + self.pool_len();
         let end = start + n * self.chunk_len();
-        if end > end_addr {
-            return false;
-        }
-        true
+        end <= end_addr
     }
 }
 
